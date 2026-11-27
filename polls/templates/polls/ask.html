@@ -1,0 +1,22 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+<section class="ask-form">
+    <h1>Ask a question</h1>
+    <p class="ask-intro">Write your question and add its answer choices.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {{ choice_formset.non_form_errors }}
+        {{ choice_formset.management_form }}
+        <fieldset class="ask-choice-fieldset">
+            <legend>Answer choices</legend>
+            {% for choice_form in choice_formset %}
+                {{ choice_form.as_p }}
+            {% endfor %}
+        </fieldset>
+        <button type="submit">Create poll</button>
+    </form>
+</section>
+{% endblock %}

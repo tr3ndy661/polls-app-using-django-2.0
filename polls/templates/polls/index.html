@@ -1,5 +1,10 @@
 {% extends "polls/base.html" %}
 {% block content %}
+    {% if user.is_authenticated %}
+    <p class="create-poll-action">
+        <a href="{% url 'polls:ask' %}">Ask a question</a>
+    </p>
+    {% endif %}
     {% if latest_question_list %}
     <h3 class="recent-polls">Recent Polls:</h3>
     <ul class="poll-list">

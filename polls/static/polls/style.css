@@ -262,7 +262,8 @@ input[type="submit"]:hover {
     text-decoration: none;
 }
 .login-form,
-.register-form {
+.register-form,
+.ask-form {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -277,35 +278,90 @@ input[type="submit"]:hover {
 }
 
 .login-form form,
-.register-form form {
+.register-form form,
+.ask-form form {
     width: 100%;
 }
 
 .login-form form p,
-.register-form form p {
+.register-form form p,
+.ask-form form p {
     margin: 0.5rem 0;
 }
 
 .login-form form p label,
-.register-form form p label {
+.register-form form p label,
+.ask-form form p label {
     font-size: 1rem;
 }
 
 .login-form form p input,
 .register-form form p input,
+.ask-form form p input,
 .login-form form button,
-.register-form form button {
+.register-form form button,
+.ask-form form button {
     width: 100%;
 }
 
 .login-form form p input,
-.register-form form p input {
+.register-form form p input,
+.ask-form form p input {
     padding: 0.5rem 0.65rem;
 }
 
 .login-form form button,
-.register-form form button {
+.register-form form button,
+.ask-form form button {
     padding: 0.5rem 0.75rem;
+}
+
+.ask-form form p textarea {
+    width: 100%;
+    min-height: 8rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #888;
+    border-radius: 4px;
+    font: inherit;
+    resize: vertical;
+}
+
+.ask-choice-fieldset {
+    width: 100%;
+    min-width: 0;
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    border: 1px solid #d3d3d3;
+    border-radius: 6px;
+}
+
+.ask-choice-fieldset legend {
+    padding: 0 0.35rem;
+    font-size: 1rem;
+}
+
+.ask-intro {
+    margin: 0;
+    text-align: center;
+}
+
+.create-poll-action {
+    margin: 1rem 0 1rem calc(5% + 2rem);
+}
+
+.create-poll-action a,
+.create-poll-action a:visited {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px solid #004654;
+    border-radius: 4px;
+    background-color: #004654;
+    color: #fff;
+    text-decoration: none;
+}
+
+.create-poll-action a:hover {
+    background-color: #003640;
 }
 
 .login-form .form-prompt,

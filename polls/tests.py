@@ -159,3 +159,69 @@ class QuestionDetailViewTests(TestCase):
         )
 
         self.assertRedirects(response, detail_url, fetch_redirect_response=False)
+
+
+class AskQuestionViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="poll_creator",
+            password="test-pass-123",
+        )
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(reverse("polls:ask"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("polls:login"), response["Location"])
+
+    def test_authenticated_user_gets_question_and_choice_forms(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("polls:ask"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "polls/ask.html")
+        self.assertEqual(len(response.context["choice_formset"]), 2)
+
+    def test_valid_submission_creates_question_and_choices(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("polls:ask"),
+            {
+                "question_text": "Favorite season?",
+                "choice_set-TOTAL_FORMS": "2",
+                "choice_set-INITIAL_FORMS": "0",
+                "choice_set-MIN_NUM_FORMS": "2",
+                "choice_set-MAX_NUM_FORMS": "1000",
+                "choice_set-0-choice_text": "Spring",
+                "choice_set-1-choice_text": "Autumn",
+            },
+        )
+
+        question = Question.objects.get(question_text="Favorite season?")
+        self.assertEqual(Choice.objects.filter(question=question).count(), 2)
+        self.assertIsNotNone(question.pub_date)
+        self.assertRedirects(
+            response,
+            reverse("polls:detail", args=(question.pk,)),
+        )
+
+    def test_submission_with_too_few_choices_does_not_create_question(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("polls:ask"),
+            {
+                "question_text": "Favorite season?",
+                "choice_set-TOTAL_FORMS": "1",
+                "choice_set-INITIAL_FORMS": "0",
+                "choice_set-MIN_NUM_FORMS": "2",
+                "choice_set-MAX_NUM_FORMS": "1000",
+                "choice_set-0-choice_text": "Spring",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Question.objects.count(), 0)
+        self.assertTrue(response.context["choice_formset"].non_form_errors())

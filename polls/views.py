@@ -1,4 +1,5 @@
 from django.db.models import F
+from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -11,7 +12,7 @@ from django.urls import reverse_lazy
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .models import Choice, Question
-
+from .Ask import Ask, ChoiceFormSet
 
 
 
@@ -90,3 +91,26 @@ class MyLoginView(LoginView):
     def form_invalid(self, form):
         messages.error(self.request,'Invalid username or password')
         return self.render_to_response(self.get_context_data(form=form))
+
+@login_required
+def ask_question(request):
+    if request.method == "POST":
+        form = Ask(request.POST)
+        choice_formset = ChoiceFormSet(request.POST, instance=form.instance)
+        if form.is_valid() and choice_formset.is_valid():
+            with transaction.atomic():
+                question = form.save(commit=False)
+                question.pub_date = timezone.now()
+                question.save()
+                choice_formset.instance = question
+                choice_formset.save()
+            return redirect("polls:detail", pk=question.pk)
+    else:
+        form = Ask()
+        choice_formset = ChoiceFormSet(instance=form.instance)
+
+    return render(
+        request,
+        "polls/ask.html",
+        {"form": form, "choice_formset": choice_formset},
+    )
