@@ -18,7 +18,7 @@
 
 1. **Create an account**
 
-   ![Account creation page](screenshots/Screenshot%20From%202026-11-27%2018-14-32.png)
+   ![Account creation page](screenshots/Screenshot%20From%202026-11-27%2018-14-48.png)
 
 2. **Log in**
 
@@ -26,7 +26,7 @@
 
 3. **Browse polls and start creating one**
 
-   ![Poll list with the Ask a question button](screenshots/Screenshot%20From%202026-11-27%2018-14-48.png)
+   ![Poll list with the Ask a question button](screenshots/Screenshot%20From%202026-11-27%2018-14-32.png)
 
 4. **Browse a poll as a guest**
 
