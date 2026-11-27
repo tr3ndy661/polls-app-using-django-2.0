@@ -1,0 +1,14 @@
+
+li a {
+    color: #004654; 
+
+}
+
+.border {
+    border: solid;
+    border-color: #004654;
+    border-radius: 10px;
+}
+body {
+    background: #FFFDD0 url("images/background.gif") no-repeat;
+}
