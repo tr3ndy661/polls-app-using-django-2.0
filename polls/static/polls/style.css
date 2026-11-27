@@ -212,6 +212,11 @@ input[type="submit"]:hover {
     background-color: #003640;
 }
 
+.logout-button:hover {
+    background-color: #c62828;
+    border-color: #c62828;
+}
+
 .site-title {
     font-size: 5rem;
     font-family: "Galgo", sans-serif;

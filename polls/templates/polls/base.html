@@ -18,7 +18,7 @@
                 <span class="nav-greeting">Hello, {{ user.username }}</span>
                 <form action="{% url 'polls:logout' %}" method="post">
                     {% csrf_token %}
-                    <button type="submit">Log out</button>
+                    <button class="logout-button" type="submit">Log out</button>
                 </form>
             {% else %}
                 <div class="nav-auth-links">
