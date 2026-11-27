@@ -1,32 +1,41 @@
 {% extends "polls/base.html" %}
 
 {% block content %}
-<h1>{{ question.question_text }}</h1>
-
-{% if error_message %}
+<div class="detail-body">
+    <h1>{{ question.question_text }}</h1>
+    
+    {% if error_message %}
     <p><strong>{{ error_message }}</strong></p>
 {% endif %}
 
 {% if user.is_authenticated %}
-    <form action="{% url 'polls:vote' question.id %}" method="post">
+<form action="{% url 'polls:vote' question.id %}" method="post">
         {% csrf_token %}
-        <fieldset>
+        <fieldset class="vote-options">
             {% for choice in question.choice_set.all %}
-                <input type="radio" name="choice" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
-                <label for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label><br>
+                <label class="choice-row vote-choice">
+                    <input type="radio" name="choice" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
+                    <span>{{ choice.choice_text }}</span>
+                    <span class="choice-votes">{{ choice.votes }} vote{{ choice.votes|pluralize }}</span>
+                </label>
             {% endfor %}
+            <input type="submit" value="Vote">
         </fieldset>
-        <input type="submit" value="Vote">
     </form>
 {% else %}
-    <ul>
-        {% for choice in question.choice_set.all %}
-            <li>{{ choice.choice_text }}</li>
-        {% endfor %}
-    </ul>
-    <p>
-        <a href="{% url 'polls:login' %}?next={{ request.path|urlencode }}">Log in</a>
-        to vote.
-    </p>
-{% endif %}
+    <div class="anonymous-vote-panel">
+        <ul class="anonymous-options">
+            {% for choice in question.choice_set.all %}
+                <li class="choice-row">
+                    <span>{{ choice.choice_text }}</span>
+                    <span class="choice-votes">{{ choice.votes }} vote{{ choice.votes|pluralize }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="anonymous-login-row">
+            <a class="anonymous-login" href="{% url 'polls:login' %}?next={{ request.path|urlencode }}">Log in to vote</a>
+        </p>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

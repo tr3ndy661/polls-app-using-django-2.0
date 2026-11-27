@@ -1,11 +1,15 @@
 {% extends "polls/base.html" %}
 
 {% block content %}
-<h1>Account Creation</h1>
+<div class="register-form">
+    <h1>Account Creation</h1>
 
-<form method="POST">
-    {%csrf_token%}
-    {{form.as_p}}
-    <button type="submit">Create Account</button>
-</form>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create Account</button>
+    </form>
+
+    <p class="form-prompt">Already have an account? <a href="{% url 'polls:login' %}">Log in</a>.</p>
+</div>
 {% endblock %}

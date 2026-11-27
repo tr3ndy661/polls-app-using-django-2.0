@@ -4,25 +4,29 @@
 <head>
     <meta charset="utf-8">
     <title>Polls</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'polls/style.css' %}">
+
 </head>
 <body>
     <nav class="site-nav">
-    <h1 class="site-title">Polls</h1>
-
-        <a href="{% url 'polls:index' %}">Polls</a>
-
-        {% if user.is_authenticated %}
-            <span>Hello, {{ user.username }}</span>
-            <form action="{% url 'polls:logout' %}" method="post">
-                {% csrf_token %}
-                <button type="submit">Log out</button>
-            </form>
-        {% else %}
-            <a href="{% url 'polls:login' %}">Log in</a>
-            <a href="{% url 'polls:register' %}">Register</a>
-        {% endif %}
-
+        <h1 class="site-title"><a href="{% url 'polls:index' %}">Polls</a></h1>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <span class="nav-greeting">Hello, {{ user.username }}</span>
+                <form action="{% url 'polls:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            {% else %}
+                <div class="nav-auth-links">
+                    <a href="{% url 'polls:register' %}">Sign up</a>
+                    <a href="{% url 'polls:login' %}">Log in</a>
+                </div>
+            {% endif %}
+        </div>
     </nav>
 
     <main>
