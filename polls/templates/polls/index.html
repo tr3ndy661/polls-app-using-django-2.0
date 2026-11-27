@@ -11,6 +11,12 @@
         {% for question in latest_question_list %}
         <li class="border">
             <a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a>
+            {% if user.is_authenticated and question.created_by_id == user.id %}
+            <div class="poll-card-actions">
+                <a href="{% url 'polls:edit_question' question.id %}">Edit</a>
+                <a class="delete-poll" href="{% url 'polls:delete_question' question.id %}">Delete</a>
+            </div>
+            {% endif %}
         </li>
         {% endfor %}
     </ul>

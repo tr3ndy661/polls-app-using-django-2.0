@@ -3,6 +3,13 @@
 {% block content %}
 <div class="detail-body">
     <h1>{{ question.question_text }}</h1>
+
+    {% if user.is_authenticated and question.created_by_id == user.id %}
+    <div class="question-management">
+        <a href="{% url 'polls:edit_question' question.id %}">Edit poll</a>
+        <a class="delete-poll" href="{% url 'polls:delete_question' question.id %}">Delete poll</a>
+    </div>
+    {% endif %}
     
     {% if error_message %}
     <p><strong>{{ error_message }}</strong></p>

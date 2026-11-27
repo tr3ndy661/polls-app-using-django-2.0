@@ -3,15 +3,35 @@
 {% block content %}
 <div class="results-page">
     <h1>{{ question.question_text }}</h1>
+    <p class="results-summary">Total votes: {{ total_votes }}</p>
+    {% if not total_votes %}
+        <p class="results-empty">No votes have been cast yet.</p>
+    {% endif %}
 
     <ul class="results-list">
-        {% for choice in question.choice_set.all %}
-            <li class="border">{{ choice.choice_text }} -- {{ choice.votes }} vote{{ choice.votes|pluralize }}</li>
+        {% for choice in choice_results %}
+            <li class="result-card">
+                <div class="result-heading">
+                    <span>{{ choice.choice_text }}</span>
+                    <span class="result-count">
+                        {{ choice.votes }} vote{{ choice.votes|pluralize }}
+                        ({{ choice.vote_percentage|floatformat:1 }}%)
+                    </span>
+                </div>
+                <div class="result-progress"
+                     role="progressbar"
+                     aria-label="{{ choice.choice_text }} vote share"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="{{ choice.vote_percentage|floatformat:1 }}">
+                    <span style="width: {{ choice.vote_percentage }}%"></span>
+                </div>
+            </li>
         {% endfor %}
     </ul>
 
     <div class="results-actions">
-        <a class="results-again" href="{% url 'polls:detail' question.id %}">Vote again?</a>
+        <a class="results-again" href="{% url 'polls:detail' question.id %}">Back to poll</a>
     </div>
 </div>
 {% endblock %}

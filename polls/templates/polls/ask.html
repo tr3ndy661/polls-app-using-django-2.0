@@ -1,4 +1,5 @@
 {% extends "polls/base.html" %}
+{% load static %}
 
 {% block content %}
 <section class="ask-form">
@@ -12,11 +13,25 @@
         {{ choice_formset.management_form }}
         <fieldset class="ask-choice-fieldset">
             <legend>Answer choices</legend>
-            {% for choice_form in choice_formset %}
-                {{ choice_form.as_p }}
-            {% endfor %}
+            <div class="choice-formset"
+                 data-choice-formset
+                 data-formset-prefix="{{ choice_formset.prefix }}"
+                 data-max-forms="{{ choice_formset.max_num }}">
+                <div class="choice-formset-forms" data-choice-forms>
+                    {% for choice_form in choice_formset %}
+                        <div class="choice-form-row">{{ choice_form.as_p }}</div>
+                    {% endfor %}
+                </div>
+                <template data-empty-form>
+                    <div class="choice-form-row">{{ choice_formset.empty_form.as_p }}</div>
+                </template>
+                <button class="add-choice-button" type="button" data-add-choice>
+                    Add another choice
+                </button>
+            </div>
         </fieldset>
         <button type="submit">Create poll</button>
     </form>
 </section>
+<script src="{% static 'polls/choice_formset.js' %}"></script>
 {% endblock %}

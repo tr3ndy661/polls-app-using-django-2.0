@@ -1,0 +1,15 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+<section class="delete-confirm">
+    <h1>Delete poll?</h1>
+    <p>Are you sure you want to delete "{{ question.question_text }}"?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Delete poll</button>
+    </form>
+    <p class="cancel-delete">
+        <a href="{% url 'polls:detail' question.id %}">Cancel</a>
+    </p>
+</section>
+{% endblock %}

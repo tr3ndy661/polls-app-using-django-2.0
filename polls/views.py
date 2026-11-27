@@ -11,7 +11,8 @@ from django.contrib.auth.views import LoginView
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import Choice, Question
+from django.views.decorators.http import require_http_methods, require_POST
+from .models import Choice, Question, Vote
 from .Ask import Ask, ChoiceFormSet
 
 
@@ -42,7 +43,22 @@ class ResultsView(generic.DetailView):
         """Excludes any questions that aren't published yet."""
         return Question.objects.filter(pub_date__lte=timezone.now())
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        choices = list(self.object.choice_set.all())
+        total_votes = sum(choice.votes for choice in choices)
+
+        for choice in choices:
+            choice.vote_percentage = (
+                choice.votes * 100 / total_votes if total_votes else 0
+            )
+
+        context["choice_results"] = choices
+        context["total_votes"] = total_votes
+        return context
+
 @login_required
+@require_POST
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     try:
@@ -57,13 +73,27 @@ def vote(request, question_id):
                 "error_message": "You didn't select a choice.",
             },
         )
-    else:
-        selected_choice.votes = F("votes") + 1
-        selected_choice.save()
-        # Always return an HttpResponseRedirect after successfully dealing
-        # with POST data. This prevents data from being posted twice if a
-        # user hits the Back button.
-        return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
+
+    with transaction.atomic():
+        _, created = Vote.objects.get_or_create(
+            user=request.user,
+            question=question,
+            defaults={"choice": selected_choice},
+        )
+        if created:
+            Choice.objects.filter(pk=selected_choice.pk).update(
+                votes=F("votes") + 1
+            )
+            return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
+
+    return render(
+        request,
+        "polls/detail.html",
+        {
+            "question": question,
+            "error_message": "You have already voted in this poll.",
+        },
+    )
     
 # registeration:
 def register(request):
@@ -97,10 +127,13 @@ def ask_question(request):
     if request.method == "POST":
         form = Ask(request.POST)
         choice_formset = ChoiceFormSet(request.POST, instance=form.instance)
-        if form.is_valid() and choice_formset.is_valid():
+        form_is_valid = form.is_valid()
+        choice_formset_is_valid = choice_formset.is_valid()
+        if form_is_valid and choice_formset_is_valid:
             with transaction.atomic():
                 question = form.save(commit=False)
                 question.pub_date = timezone.now()
+                question.created_by = request.user
                 question.save()
                 choice_formset.instance = question
                 choice_formset.save()
@@ -113,4 +146,58 @@ def ask_question(request):
         request,
         "polls/ask.html",
         {"form": form, "choice_formset": choice_formset},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def edit_question(request, question_id):
+    question = get_object_or_404(
+        Question,
+        pk=question_id,
+        created_by=request.user,
+    )
+
+    if request.method == "POST":
+        form = Ask(request.POST, instance=question)
+        choice_formset = ChoiceFormSet(request.POST, instance=question)
+        form_is_valid = form.is_valid()
+        choice_formset_is_valid = choice_formset.is_valid()
+        if form_is_valid and choice_formset_is_valid:
+            with transaction.atomic():
+                form.save()
+                choice_formset.save()
+            return redirect("polls:detail", pk=question.pk)
+    else:
+        form = Ask(instance=question)
+        choice_formset = ChoiceFormSet(instance=question)
+
+    return render(
+        request,
+        "polls/edit_question.html",
+        {
+            "form": form,
+            "choice_formset": choice_formset,
+            "question": question,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def delete_question(request, question_id):
+    question = get_object_or_404(
+        Question,
+        pk=question_id,
+        created_by=request.user,
+    )
+
+    if request.method == "POST":
+        question.delete()
+        return redirect("polls:index")
+
+    return render(
+        request,
+        "polls/delete_question.html",
+        {"question": question},
     )

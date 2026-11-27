@@ -47,6 +47,65 @@ li a {
     margin-left: calc(5% + 2rem);
 }
 
+.question-management {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    width: min(90%, 72rem);
+    margin: 0 auto 1rem;
+}
+
+.question-management a,
+.question-management a:visited {
+    display: inline-block;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #004654;
+    border-radius: 4px;
+    background-color: #004654;
+    color: #fff;
+    text-decoration: none;
+}
+
+.poll-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.poll-card-actions a,
+.poll-card-actions a:visited {
+    display: inline-block;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #004654;
+    border-radius: 4px;
+    background-color: #004654;
+    color: #fff;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.question-management a:hover {
+    background-color: #003640;
+}
+
+.question-management .delete-poll,
+.question-management .delete-poll:visited,
+.poll-card-actions .delete-poll,
+.poll-card-actions .delete-poll:visited {
+    border-color: #b42318;
+    background-color: #fff;
+    color: #b42318;
+}
+
+.question-management .delete-poll:hover,
+.poll-card-actions .delete-poll:hover {
+    background-color: #fef2f2;
+}
+
+.poll-card-actions a:hover {
+    background-color: #003640;
+}
+
 .detail-body form,
 .detail-body > p {
     width: min(90%, 72rem);
@@ -140,11 +199,54 @@ li a {
     margin-left: calc(5% + 2rem);
 }
 
+.results-summary,
+.results-empty {
+    width: min(90%, 72rem);
+    margin: 0 auto 0.75rem;
+}
+
+.results-empty {
+    color: #526a6d;
+}
+
 .results-list {
     width: min(90%, 72rem);
     margin: 0 auto;
     padding: 0;
     list-style: none;
+}
+
+.result-card {
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid #004654;
+    border-radius: 8px;
+}
+
+.result-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.result-count {
+    color: #526a6d;
+    text-align: right;
+}
+
+.result-progress {
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #eaf2f2;
+}
+
+.result-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: #004654;
 }
 
 .results-actions {
@@ -166,6 +268,17 @@ li a {
 
 .results-again:hover {
     background-color: #003640;
+}
+
+@media (max-width: 32rem) {
+    .result-heading {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .result-count {
+        text-align: left;
+    }
 }
 
 body {
@@ -268,7 +381,8 @@ input[type="submit"]:hover {
 }
 .login-form,
 .register-form,
-.ask-form {
+.ask-form,
+.delete-confirm {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -331,6 +445,29 @@ input[type="submit"]:hover {
     resize: vertical;
 }
 
+.delete-confirm p {
+    margin: 0;
+    text-align: center;
+}
+
+.delete-confirm form {
+    width: 100%;
+}
+
+.delete-confirm form button {
+    width: 100%;
+    background-color: #b42318;
+    border-color: #b42318;
+}
+
+.delete-confirm form button:hover {
+    background-color: #912018;
+}
+
+.delete-confirm .cancel-delete {
+    font-size: 0.9rem;
+}
+
 .ask-choice-fieldset {
     width: 100%;
     min-width: 0;
@@ -343,6 +480,31 @@ input[type="submit"]:hover {
 .ask-choice-fieldset legend {
     padding: 0 0.35rem;
     font-size: 1rem;
+}
+
+.choice-formset-forms {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.choice-form-row p {
+    margin: 0;
+}
+
+.add-choice-button {
+    margin-top: 0.75rem;
+    border-color: #004654;
+    background-color: #fff;
+    color: #004654;
+}
+
+.add-choice-button:hover {
+    background-color: #eaf2f2;
+}
+
+.add-choice-button[hidden] {
+    display: none;
 }
 
 .ask-intro {
@@ -384,4 +546,12 @@ input[type="submit"]:hover {
     margin: 0 auto;
     padding: 0;
     list-style: none;
+}
+
+.poll-list .border {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
 }
