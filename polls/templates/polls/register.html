@@ -1,3 +1,6 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
 <h1>Account Creation</h1>
 
 <form method="POST">
@@ -5,3 +8,4 @@
     {{form.as_p}}
     <button type="submit">Create Account</button>
 </form>
+{% endblock %}

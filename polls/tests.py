@@ -1,10 +1,11 @@
 import datetime
 
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
 
-from .models import Question
+from .models import Choice, Question
 
 
 class QuestionModelTests(TestCase):
@@ -124,3 +125,37 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+
+    def test_anonymous_user_can_view_question_but_not_vote_form(self):
+        question = create_question(question_text="Public question.", days=-1)
+        choice = Choice.objects.create(question=question, choice_text="Choice A")
+
+        response = self.client.get(reverse("polls:detail", args=(question.id,)))
+
+        self.assertContains(response, question.question_text)
+        self.assertContains(response, choice.choice_text)
+        self.assertContains(response, "Log in")
+        self.assertNotContains(response, 'name="choice"')
+
+    def test_authenticated_user_sees_vote_form(self):
+        user = User.objects.create_user(username="poll_voter", password="test-pass-123")
+        question = create_question(question_text="Poll question.", days=-1)
+        Choice.objects.create(question=question, choice_text="Choice A")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("polls:detail", args=(question.id,)))
+
+        self.assertContains(response, 'name="choice"')
+        self.assertContains(response, 'value="Vote"')
+
+    def test_login_returns_to_question_from_next_parameter(self):
+        User.objects.create_user(username="poll_voter", password="test-pass-123")
+        question = create_question(question_text="Poll question.", days=-1)
+        detail_url = reverse("polls:detail", args=(question.id,))
+
+        response = self.client.post(
+            f"{reverse('polls:login')}?next={detail_url}",
+            {"username": "poll_voter", "password": "test-pass-123"},
+        )
+
+        self.assertRedirects(response, detail_url, fetch_redirect_response=False)

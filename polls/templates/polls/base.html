@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Polls</title>
+    <link rel="stylesheet" href="{% static 'polls/style.css' %}">
+</head>
+<body>
+    <nav>
+        <a href="{% url 'polls:index' %}">Polls</a>
+
+        {% if user.is_authenticated %}
+            <span>Hello, {{ user.username }}</span>
+            <form action="{% url 'polls:logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit">Log out</button>
+            </form>
+        {% else %}
+            <a href="{% url 'polls:login' %}">Log in</a>
+            <a href="{% url 'polls:register' %}">Register</a>
+        {% endif %}
+
+        <h1 class="site-title">Polls</h1>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

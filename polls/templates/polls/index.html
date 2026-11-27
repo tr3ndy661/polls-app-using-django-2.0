@@ -1,15 +1,14 @@
-{% load static %}
-
-<link rel="stylesheet" href="{% static 'polls/style.css' %}">
-
-{% if latest_question_list %}
-<div class="border">
-<ul>
-    {% for question in latest_question_list %}
-        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
-        {% endfor %}
-    </ul>
-</div>
+{% extends "polls/base.html" %}
+{% block content %}
+    {% if latest_question_list %}
+        <div class="border">
+            <ul>
+                {% for question in latest_question_list %}
+                    <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
     {% else %}
-    <p>No polls are available.</p>
+        <p>No polls are available.</p>
     {% endif %}
+{% endblock %}

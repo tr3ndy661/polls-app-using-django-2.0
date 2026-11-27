@@ -9,6 +9,7 @@ from .create_user import UserCreationForm
 from django.contrib.auth.views import LoginView
 from django.urls import reverse_lazy
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from .models import Choice, Question
 
 
@@ -40,7 +41,7 @@ class ResultsView(generic.DetailView):
         """Excludes any questions that aren't published yet."""
         return Question.objects.filter(pub_date__lte=timezone.now())
 
-
+@login_required
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     try:
@@ -84,7 +85,7 @@ class MyLoginView(LoginView):
     redirect_authenticated_user = True
     
     def get_success_url(self):
-        return reverse_lazy('polls:index') 
+        return self.get_redirect_url() or reverse_lazy('polls:index')
     
     def form_invalid(self, form):
         messages.error(self.request,'Invalid username or password')

@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 from .views import MyLoginView
+from django.contrib.auth.views import LogoutView
 
 app_name = "polls"
 urlpatterns = [
@@ -10,4 +11,4 @@ urlpatterns = [
     path("<int:question_id>/vote/", views.vote, name="vote"),
     path("register/", views.register, name="register"),
 path("login/",MyLoginView.as_view(template_name="polls/login.html"),name="login",),
-]
+path("logout/", LogoutView.as_view(next_page="polls:login"), name="logout"),]
