@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from .models import Choice, Question, Vote
 from .Ask import Ask, ChoiceFormSet
-
+# from django.contrib.auth.mixins import LoginRequiredMixin
 
 
 class IndexView(generic.ListView):
