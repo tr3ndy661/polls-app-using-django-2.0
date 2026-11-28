@@ -1,0 +1,35 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+<section class="support-ticket-list-page">
+    <div class="support-ticket-list-heading">
+        <h1>My support tickets</h1>
+        <a class="support-ticket-create" href="{% url 'support:new_ticket' %}">
+            Submit a ticket
+        </a>
+    </div>
+
+    {% if tickets %}
+        <ul class="support-ticket-list">
+            {% for ticket in tickets %}
+                <li class="support-ticket-card">
+                    <div class="support-ticket-card-main">
+                        <a href="{% url 'support:ticket_detail' ticket_id=ticket.pk %}">
+                            {{ ticket.subject }}
+                        </a>
+                        <time datetime="{{ ticket.updated_at|date:'c' }}">
+                            Updated {{ ticket.updated_at|date:"N j, Y, P" }}
+                        </time>
+                    </div>
+                    <span class="support-status support-status--{{ ticket.status.name|lower }}"
+                          aria-label="Ticket status: {{ ticket.status.name }}">
+                        {{ ticket.status.name }}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="support-ticket-empty">Nothing to show yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

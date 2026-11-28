@@ -1,0 +1,14 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+<section class="ask-form">
+    <h1>Submit a support ticket</h1>
+    <p>Describe the issue you need help with.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit ticket</button>
+    </form>
+</section>
+{% endblock %}

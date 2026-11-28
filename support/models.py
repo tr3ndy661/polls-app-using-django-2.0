@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
 # Create your models here.
 # creating the user model 
 
@@ -89,13 +90,23 @@ class AssignedTicket(models.Model):
     ticket = models.OneToOneField(Ticket, on_delete=models.CASCADE)
     agent = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="assigned_tickets")
 
+    def clean(self):
+        super().clean()
+        if self.agent_id and self.agent.role != "agent":
+            raise ValidationError({"agent": "Only support agents can be assigned tickets."})
+
     def __str__(self):
         return f"{self.ticket.subject} assigned to {self.agent.user.username}"
 
 # replies: a seperate message/reply record linked to a ticket with its issue not the whole conversation
 class Reply(models.Model):
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="replies")
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 

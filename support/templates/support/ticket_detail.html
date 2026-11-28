@@ -1,0 +1,59 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+<section class="support-ticket-detail">
+    <a class="support-back-link" href="{% url 'support:my_tickets' %}">Back to my tickets</a>
+
+    {% for message in messages %}
+        <p class="support-feedback" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <header class="support-ticket-heading">
+        <div>
+            <p class="support-eyebrow">Support ticket</p>
+            <h1>{{ ticket.subject }}</h1>
+        </div>
+        <span class="support-status support-status--{{ ticket.status.name|lower }}"
+              aria-label="Ticket status: {{ ticket.status.name }}">
+            {{ ticket.status.name }}
+        </span>
+    </header>
+
+    <p class="support-ticket-date">
+        Submitted <time datetime="{{ ticket.created_at|date:'c' }}">{{ ticket.created_at|date:"N j, Y, P" }}</time>
+    </p>
+
+    <section class="support-ticket-description">
+        <h2>Issue details</h2>
+        <p>{{ ticket.description|linebreaksbr }}</p>
+    </section>
+
+    <section class="support-conversation-section">
+        <h2>Conversation</h2>
+        {% if replies %}
+            <ol class="support-conversation">
+                {% for reply in replies %}
+                    <li class="support-message">
+                        <p>{{ reply.message|linebreaksbr }}</p>
+                        <p class="support-message-meta">
+                            {% if reply.user %}{{ reply.user.username }}{% else %}Former user{% endif %}
+                            · {{ reply.created_at|date:"N j, Y, P" }}
+                        </p>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="support-empty-conversation">No replies yet. You can add a message below.</p>
+        {% endif %}
+    </section>
+
+    <section class="support-reply-section">
+        <h2>Reply to this ticket</h2>
+        <form class="support-ticket-form" method="post">
+            {% csrf_token %}
+            {{ reply_form.as_p }}
+            <button type="submit">Send reply</button>
+        </form>
+    </section>
+</section>
+{% endblock %}

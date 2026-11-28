@@ -15,6 +15,12 @@
         <h1 class="site-title"><a href="{% url 'polls:index' %}">Polls</a></h1>
         <div class="nav-links">
             {% if user.is_authenticated %}
+                {% if user.profile.role == "agent" %}
+                    <a href="{% url 'support:agent_dashboard' %}">Agent dashboard</a>
+                {% else %}
+                    <a href="{% url 'support:my_tickets' %}">My tickets</a>
+                    <a href="{% url 'support:new_ticket' %}">Support</a>
+                {% endif %}
                 <span class="nav-greeting">Hello, {{ user.username }}</span>
                 <form action="{% url 'polls:logout' %}" method="post">
                     {% csrf_token %}
@@ -22,7 +28,7 @@
                 </form>
             {% else %}
                 <div class="nav-auth-links">
-                    <a href="{% url 'polls:register' %}">Support</a>
+                    <a href="{% url 'support:new_ticket' %}">Support</a>
                     <a href="{% url 'polls:register' %}">Sign up</a>
                     <a href="{% url 'polls:login' %}">Log in</a>
                 </div>

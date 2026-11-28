@@ -1,0 +1,37 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+<section class="support-ticket-list-page">
+    <h1>Agent dashboard</h1>
+
+    {% if assignments %}
+        <ul class="support-ticket-list">
+            {% for assignment in assignments %}
+                <li class="support-ticket-card">
+                    <div class="support-ticket-card-main">
+                        <a href="{% url 'support:agent_ticket_detail' ticket_id=assignment.ticket.pk %}">
+                            {{ assignment.ticket.subject }}
+                        </a>
+                        <span>Customer:
+                            {% if assignment.ticket.customer %}
+                                {{ assignment.ticket.customer.user.username }}
+                            {% else %}
+                                Unassigned
+                            {% endif %}
+                        </span>
+                        <time datetime="{{ assignment.ticket.updated_at|date:'c' }}">
+                            Updated {{ assignment.ticket.updated_at|date:"N j, Y, P" }}
+                        </time>
+                    </div>
+                    <span class="support-status support-status--{{ assignment.ticket.status.name|lower }}"
+                          aria-label="Ticket status: {{ assignment.ticket.status.name }}">
+                        {{ assignment.ticket.status.name }}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="support-ticket-empty">Nothing to show yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

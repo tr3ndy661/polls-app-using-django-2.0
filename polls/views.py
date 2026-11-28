@@ -14,6 +14,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from .models import Choice, Question, Vote
 from .Ask import Ask, ChoiceFormSet
+from support.models import UserProfile
 # from django.contrib.auth.mixins import LoginRequiredMixin
 
 
@@ -116,7 +117,15 @@ class MyLoginView(LoginView):
     redirect_authenticated_user = True
     
     def get_success_url(self):
-        return self.get_redirect_url() or reverse_lazy('polls:index')
+        redirect_url = self.get_redirect_url()
+        if redirect_url:
+            return redirect_url
+        if UserProfile.objects.filter(
+            user=self.request.user,
+            role="agent",
+        ).exists():
+            return reverse_lazy("support:agent_dashboard")
+        return reverse_lazy("polls:index")
     
     def form_invalid(self, form):
         messages.error(self.request,'Invalid username or password')
