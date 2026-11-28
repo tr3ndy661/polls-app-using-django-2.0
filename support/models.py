@@ -1,39 +1,85 @@
 from django.db import models
-from django.contrib.auth.models  import User
+from django.conf import settings
 # Create your models here.
 # creating the user model 
 
+STATUS_PENDING = "Pending"
+STATUS_OPEN = "Open"
+STATUS_SOLVED = "Solved"
+STATUS_NAMES = (STATUS_PENDING, STATUS_OPEN, STATUS_SOLVED)
+STATUS_CHOICES = tuple((name, name) for name in STATUS_NAMES)
+
+
 class UserProfile (models.Model):
-    user = models.OneToOneField(User, related_name="profile",         on_delete=models.CASCADE,)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        related_name="profile",
+        on_delete=models.CASCADE,
+    )
     role = models.CharField(max_length=100, choices=(("admin", "Admin"), ("agent", "Agent")), default="agent")
-    
-# subject and desc - subject is the ticets title
-class Subject(models.Model):
-    name = models.ForeignKey(User, on_delete=models.CASCADE)
-    def __str__(self):
-        return self.name
-    
-# status of the ticket
+
+class StatusManager(models.Manager):
+    def create_default_statuses(self):
+        return [
+            self.get_or_create(name=name)[0]
+            for name, _ in Status.NAME_CHOICES
+        ]
+
+
 class Status(models.Model):
-    name = models.CharField(max_length=50)
+    PENDING = STATUS_PENDING
+    OPEN = STATUS_OPEN
+    SOLVED = STATUS_SOLVED
+    NAME_CHOICES = STATUS_CHOICES
+
+    name = models.CharField(max_length=50, choices=NAME_CHOICES, unique=True)
+
+    objects = StatusManager()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(name__in=STATUS_NAMES),
+                name="support_status_valid_name",
+            ),
+        ]
+
     def __str__(self):
         return self.name
-    
+
+
+def get_pending_status_id():
+    status, _ = Status.objects.get_or_create(name=Status.PENDING)
+    return status.pk
+
+
 # created and last updated time stamps and date
 class Ticket(models.Model):
-    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    subject = models.CharField(max_length=200)
     description = models.TextField()
-    status = models.ForeignKey(Status, on_delete=models.PROTECT)
+    status = models.ForeignKey(
+        Status,
+        on_delete=models.PROTECT,
+        default=get_pending_status_id,
+    )
+    customer = models.ForeignKey(
+        "Customer",
+        on_delete=models.PROTECT,
+        related_name="tickets",
+        null=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.subject.name
+        return self.subject
 
 # customer/requester - link from each ticket to the poller who submitted it
 class Customer(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    tickets = models.OneToOneField(Ticket, related_name="customers")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+    )
 
     def __str__(self):
         return self.user.username
@@ -44,31 +90,14 @@ class AssignedTicket(models.Model):
     agent = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="assigned_tickets")
 
     def __str__(self):
-        return f"{self.ticket.subject.name} assigned to {self.agent.username}"
+        return f"{self.ticket.subject} assigned to {self.agent.user.username}"
 
 # replies: a seperate message/reply record linked to a ticket with its issue not the whole conversation
 class Reply(models.Model):
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="replies")
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Reply by {self.user.username} on {self.ticket.subject.name}"
-
-# defined status behaviour - ensureing onloy pending, open and solved are valid statuses and decide how new tickets start, with a seperate status table, unassigned ticket should be new - assigned should be open - awaiting response should be pending - nothing to do should be solved
-class StatusManager(models.Manager):
-    def create_default_statuses(self):
-        Status.objects.get_or_create(name="New")
-        Status.objects.get_or_create(name="Open")
-        Status.objects.get_or_create(name="Pending")
-        Status.objects.get_or_create(name="Solved")
-        
-        if AssignedTicket is not True:
-            Status.objects.get_or_create(name="New")
-        if AssignedTicket is True:
-            Status.objects.get_or_create(name="Open")
-        if Reply is True:
-            Status.objects.get_or_create(name="Pending")
-        else:
-            Status.objects.get_or_create(name="Solved")
+        return f"Reply by {self.user.username} on {self.ticket.subject}"
