@@ -49,3 +49,8 @@
 8. **Edit a poll**
 
    ![Edit poll form](screenshots/Screenshot%20From%202026-11-27%2018-16-54.png)
+
+
+   ---------------------------------------------------
+
+   ## One feature left to do which is the AI stuff - I'll implment the ai to suggest responses on the mini CRM and polish requests for users of course i'll make it locally ran lol - I guess 1.5B models would be sufficient for my usecase laptop is not the best so we have to improvise lol.
